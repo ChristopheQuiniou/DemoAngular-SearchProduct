@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input, InputSignal } from '@angular/core';
+import { Bicycle } from '../../models/bicycle';
 
 @Component({
   selector: 'app-bicycle-card',
@@ -6,4 +7,8 @@ import { Component } from '@angular/core';
   templateUrl: './bicycle-card.html',
   styleUrl: './bicycle-card.css',
 })
-export class BicycleCard {}
+export class BicycleCard {
+
+  bicycle : InputSignal<Bicycle> = input.required<Bicycle>();
+
+}
