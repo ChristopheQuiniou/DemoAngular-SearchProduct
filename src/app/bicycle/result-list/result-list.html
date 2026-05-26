@@ -1,12 +1,9 @@
 <div>
-    <h2>Results found</h2>
-    @if (isLoading()) {
-        <app-spinner></app-spinner> Searching
-    } @else {
-        @for (bicycle of results() ; track bicycle.id) {
-            <app-bicycle-card [bicycle]="bicycle"></app-bicycle-card>
-        } @empty {
-            <span> No results found</span>
-        }
+    <h2>Results found @if (isLoading()) { (<app-spinner></app-spinner> Searching ) }</h2>
+    
+    @for (bicycle of results() ; track bicycle.id) {
+        <app-bicycle-card [bicycle]="bicycle"></app-bicycle-card>
+    } @empty {
+        <span> No results found</span>
     }
 </div>

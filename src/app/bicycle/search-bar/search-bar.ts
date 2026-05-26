@@ -9,17 +9,6 @@ import { BicycleService } from '../../services/bicycle-service';
 })
 export class SearchBar {
 
-  searchTerm : WritableSignal<string> = signal<string>('');
   bicycleService = inject(BicycleService);
-
-  clearSearch() {
-    this.searchTerm.set('');
-  }
-
-  handleSearch() {
-    if (this.searchTerm() !== '') {
-      this.bicycleService.doSearch(this.searchTerm());
-    }
-  }
-
+  
 }

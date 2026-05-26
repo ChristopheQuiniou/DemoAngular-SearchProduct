@@ -1,5 +1,4 @@
 <div>
-    <input type="text" [value]="searchTerm()" (input)="searchTerm.set($event.target.value)" placeholder="Search for a bicycle" >
-    <button (click)="clearSearch()">🗑️</button>
-    <button (click)="handleSearch()" class="search-btn">Search</button>
+    <input type="text" [value]="bicycleService.searchTerm()" (input)="bicycleService.setSearchTerm($event.target.value)" placeholder="Search for a bicycle" >
+    <button (click)="bicycleService.clearSearchTerm()">🗑️</button>
 </div>

@@ -1,6 +1,8 @@
 import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import type { Bicycle } from '../models/bicycle';
 import { HttpClient } from '@angular/common/http';
+import { catchError, debounceTime, distinctUntilChanged, map, Observable, of, switchMap, tap } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 interface ProductDTO {
   id: number;
@@ -25,32 +27,38 @@ export class BicycleService {
   private httpClient = inject(HttpClient);
   private bicyclesAPIURL = 'https://dummyjson.com/products/search';
 
-  results: WritableSignal<Bicycle[]> = signal<Bicycle[]>([]);
-  isLoading: WritableSignal<boolean> = signal(false);
+  readonly searchTerm: WritableSignal<string> = signal('');
 
-  doSearch(searchTerm: string) {
+  readonly results: Signal<Bicycle[]> = toSignal(toObservable(this.searchTerm)
+    .pipe(
+      debounceTime(420),
+      distinctUntilChanged(),
+      tap(() => this.isLoading.set(true)),
+      switchMap(
+        (searchTerm : string) => this.getBicylesFromAPI(searchTerm)
+        .pipe(
+          catchError((err) => of([] as Bicycle[]))
+        )
+      ),    
+      tap(() => this.isLoading.set(false))
+    )
+  , { initialValue: [] });
 
-    this.isLoading.set(true);
+  private getBicylesFromAPI(searchTerm: string) : Observable<Bicycle[]> {
+    return this.httpClient.get<ProductSearchDTO>(
+        this.bicyclesAPIURL,
+        { params: { q: searchTerm } }
+      ).pipe( map((res : ProductSearchDTO) => this.mapProductsDTOToBicycles(res.products)) )
+  }
 
-    this.httpClient.get<ProductSearchDTO>(
-      this.bicyclesAPIURL,
-      {params: {q: searchTerm}}
-    ).subscribe({
-      next: (productSearchDTO) => {
-        if (productSearchDTO && productSearchDTO.products) {
-          this.results.set(this.mapProductsDTOToBicycles(productSearchDTO.products));
-        } else {
-          this.results.set([]);
-        }
-      },
-      error: (err) => {
-        console.error('Error fetching bicycles:', err);
-        this.isLoading.set(false);
-      },
-      complete: () => {
-        this.isLoading.set(false);
-      }
-    });
+  readonly isLoading: WritableSignal<boolean> = signal(false);
+
+  setSearchTerm(searchTerm: string) {
+    this.searchTerm.set(searchTerm);
+  }
+
+  clearSearchTerm() {
+    this.searchTerm.set('');
   }
 
   mapProductsDTOToBicycles(productsDTO: ProductDTO[]): Bicycle[] {
