@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SearchBar } from "./bicycle/search-bar/search-bar";
+import { ResultList } from "./bicycle/result-list/result-list";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, SearchBar, ResultList],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
