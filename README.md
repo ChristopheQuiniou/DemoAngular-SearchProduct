@@ -1,59 +1,150 @@
-# BicycleSearch
+# 🚲 BicycleSearch
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.12.
+A small, production-minded single-page application that searches a product catalogue in real time and presents the results as browsable bicycle listings with detail pages.
 
-## Development server
+It was built as a focused exercise in **modern Angular (v21)** — standalone components, a signals-first architecture, and a fully reactive, race-safe search pipeline — with an emphasis on clean layering rather than feature count.
 
-To start a local development server, run:
+> **Tech:** Angular 21 · TypeScript 5.9 · RxJS 7.8 · Vitest · `@angular/build` (esbuild/Vite)
 
-```bash
-ng serve
-```
+---
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Demo
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+<!-- Add a live link + screenshot/GIF here once deployed, e.g. Netlify/Vercel -->
+<!-- ![BicycleSearch](public/search.png) -->
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # → http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
+
+## What it does
+
+- **Live search** — results update as you type, debounced and de-duplicated, with in-flight requests cancelled when the query changes.
+- **Detail pages** — each result links to its own route (`/bicycle/:id`) with the id bound directly as a component input.
+- **Loading & empty states** — a shared spinner and "no results" handling driven by signals.
+- **Static pages** — home, about (with a contact form), and a wildcard 404.
+
+The data currently comes from the public [DummyJSON](https://dummyjson.com/) products API, mapped into a domain `Bicycle` model. Because the mapping is isolated in the service layer, **swapping in a real bicycle-data API is a one-file change** (see _Architecture_).
+
+---
+
+## Architecture & engineering highlights
+
+This is the part worth reading. The app is small, but the decisions are deliberate.
+
+### Signals-first state, owned by the service
+`BicycleService` is the single source of truth. It exposes signals (`searchTerm`, `results`, `isLoading`, `noSearchTerm`) that components read directly — no prop-drilling, no manual subscriptions in components, no shared-state bugs between the search bar and the results list.
+
+### A reactive, race-safe search pipeline
+The search is fully declarative. A writable `searchTerm` signal is bridged into RxJS, transformed, and bridged back into a read-only signal via Angular's `rxjs-interop`:
+
+```mermaid
+flowchart LR
+  I["input"] -->|setSearchTerm| S["searchTerm · signal"]
+  S --> O["toObservable"]
+  O --> F["filter · non-empty"]
+  F --> D["debounceTime · 800ms"]
+  D --> U["distinctUntilChanged"]
+  U --> L1["tap → isLoading = true"]
+  L1 --> SW["switchMap → HTTP GET"]
+  SW --> C["catchError → [] "]
+  C --> L0["tap → isLoading = false"]
+  L0 --> R["results · signal"]
+  R --> V["result-list renders"]
+```
+
+Three details that matter:
+- **`switchMap`** cancels the previous request when a new term arrives — a slow old response can never overwrite a newer one (no UI race conditions).
+- **`catchError` inside the inner pipe** keeps the outer stream alive on an HTTP failure, so one error doesn't permanently kill search.
+- **Loading state** is flipped with `tap` *before* and *after* `switchMap`, so the spinner stays on across cancelled-and-restarted requests.
+
+### Clear API boundary (DTOs → domain model)
+The raw API shape (`ProductDTO` / `ProductSearchDTO`) is kept **private to the service** and never leaks into the UI. A mapping function translates it into the app's own `Bicycle` model, so the rest of the codebase speaks a consistent, UI-friendly vocabulary and is insulated from upstream API changes.
+
+### Modern routing
+Standalone `provideRouter` with:
+- **`withComponentInputBinding()`** — route params arrive as component inputs (`bicycle/:id` → an `id` input signal) instead of manual `ActivatedRoute` plumbing.
+- **Lazy-loaded routes** (`loadComponent`) for every non-home page, keeping the initial bundle small.
+
+### Tooling
+Built on Angular's current stack: the `@angular/build` (esbuild/Vite) application builder and **Vitest** for tests — not the legacy Webpack/Karma setup.
+
+---
+
+## Project structure
+
+```
+src/app/
+├── pages/                    # routed (lazy-loaded) components — thin, compose children
+│   ├── homepage/
+│   ├── search-page/
+│   ├── bicycle-details-page/ # reads :id via input binding, looks up the result
+│   ├── about-page/
+│   └── not-found-page/
+├── Components/               # feature components
+│   ├── search-bar/           # writes to the service's searchTerm
+│   ├── result-list/          # reads the service's results
+│   ├── bicycle-card/
+│   └── contact-form/
+├── shared/                   # reusable, presentation-only
+│   ├── spinner/
+│   └── image-card/
+├── services/
+│   └── bicycle-service.ts    # state owner + reactive pipeline + DTO mapping
+├── models/
+│   └── bicycle.ts            # domain model
+├── Pipes/
+│   └── truncate-pipe.ts
+├── app.routes.ts
+└── app.config.ts             # router + HttpClient providers
+```
+
+---
+
+## Getting started
+
+**Prerequisites:** Node.js 20+ and npm.
 
 ```bash
-ng generate --help
+# install dependencies
+npm install
+
+# run the dev server (hot reload) at http://localhost:4200
+npm start
+
+# production build → dist/
+npm run build
+
+# run unit tests (Vitest)
+npm test
 ```
 
-## Building
+---
 
-To build the project run:
+## Possible next steps
 
-```bash
-ng build
-```
+A short, honest backlog — what I'd reach for next:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Add a contract/interface for the data source so the API can be swapped behind a token (DummyJSON → a real bike-spec API).
+- Pagination / infinite scroll on results.
+- Persist a "favourites" list with a signal + `localStorage` effect.
+- Component/integration tests around the search pipeline (debounce, cancellation, error recovery).
+- Accessibility pass (focus management on route change, ARIA on the search input).
 
-## Running unit tests
+---
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Notes
 
-```bash
-ng test
-```
+- **Data source:** DummyJSON is used as a stand-in catalogue while a dedicated bicycle-data API is evaluated. The mapping layer means the UI is already decoupled from it.
+- Built with Angular CLI 21.2.
 
-## Running end-to-end tests
+## Author
 
-For end-to-end (e2e) testing, run:
+**Christophe Quiniou** — Quiniou Studio
 
-```bash
-ng e2e
-```
+## License
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+MIT — feel free to use this as a reference.
