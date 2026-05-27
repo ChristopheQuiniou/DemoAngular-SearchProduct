@@ -1,7 +1,7 @@
 import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import type { Bicycle } from '../models/bicycle';
 import { HttpClient } from '@angular/common/http';
-import { catchError, debounceTime, distinctUntilChanged, map, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, filter, isEmpty, map, Observable, of, skip, switchMap, tap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 interface ProductDTO {
@@ -31,7 +31,8 @@ export class BicycleService {
 
   readonly results: Signal<Bicycle[]> = toSignal(toObservable(this.searchTerm)
     .pipe(
-      debounceTime(420),
+      filter(term => term.length > 0),
+      debounceTime(800),
       distinctUntilChanged(),
       tap(() => this.isLoading.set(true)),
       switchMap(
