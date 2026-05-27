@@ -1,9 +1,13 @@
 <div>
-    <h2>Results found @if (isLoading()) { (<app-spinner></app-spinner> Searching ) }</h2>
-    
-    @for (bicycle of results() ; track bicycle.id) {
-        <app-bicycle-card [bicycle]="bicycle"></app-bicycle-card>
-    } @empty {
-        <span> No results found</span>
+    @if (noSearchTerm()) {
+        <p>Please use the search bar to search for bicycles.</p>
+    } @else {
+        <h2>Results found @if (isLoading()) { (<app-spinner></app-spinner> Searching ) }</h2>
+        
+        @for (bicycle of results() ; track bicycle.id) {
+            <app-bicycle-card [bicycle]="bicycle" [link]="'bicycle/'+bicycle.id"></app-bicycle-card>
+        } @empty {
+            <span> No results found</span>
+        }
     }
 </div>

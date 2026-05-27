@@ -1,2 +1,27 @@
-html                                 { cursor: url('/arrow.cur'), auto; }   /* inherits to all */
-a, button, [role="button"], label, .clickable { cursor: url('/link.cur'),  pointer; }
+html {
+    cursor: url('/arrow.cur'), auto;
+}
+
+a, button, [role="button"], label, .clickable {
+    cursor: url('/link.cur'),  pointer;
+}
+
+a {
+    color: #659eff;
+}
+
+a:visited {
+    color: #6a65ff;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.form-error {
+    color: rgb(220, 19, 19);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}

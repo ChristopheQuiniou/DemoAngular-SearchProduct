@@ -12,4 +12,5 @@ import { Spinner } from '../../shared/spinner/spinner';
 export class ResultList {
   results = inject(BicycleService).results;
   isLoading = inject(BicycleService).isLoading;
+  noSearchTerm = inject(BicycleService).noSearchTerm;
 }

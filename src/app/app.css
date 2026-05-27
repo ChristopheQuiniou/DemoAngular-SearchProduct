@@ -5,6 +5,24 @@
     text-align: center;
 }
 
+.nav {
+    background-color: #f4f4f4;
+    padding: 0.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+.nav a:hover {
+    color: #007BFF;
+}
+
 .main {
     padding: 1rem;
     margin:auto;

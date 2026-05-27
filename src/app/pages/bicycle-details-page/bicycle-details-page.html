@@ -1,0 +1,12 @@
+<h1>Bicycle Details</h1>
+
+@if (bicycle() != null; as Bicycle) {
+  <div>
+    <h2>{{ bicycle()!.name }}</h2>
+    <p>Brand: {{ bicycle()!.brand_name }}</p>
+    <p>Description: {{ bicycle()!.description | truncate  }}</p>
+    <p>Price: {{ bicycle()!.price | currency : 'GBP' : 'symbol' }}</p>
+  </div>
+} @else {
+  <p>Bicycle not found.</p>
+}

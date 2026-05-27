@@ -1,0 +1,43 @@
+<section class="contact-form">
+    <h1>Contact me</h1>
+    <form [formRoot]="contactForm">
+        <div class="form-group">
+            <label>Name:</label>
+            <input type="text" [formField]="contactForm.name" />
+            @if (contactForm.name().touched() && contactForm.name().invalid()) {
+                <ul class="form-error">
+                    @for (error of contactForm.name().errors(); track error) {
+                        <li>{{ error.message }}</li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" [formField]="contactForm.email" />
+            @if (contactForm.email().touched() && contactForm.email().invalid()) {
+                <ul class="form-error">
+                    @for (error of contactForm.email().errors(); track error) {
+                        <li>{{ error.message }}</li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="form-group">
+            <label>Message:</label>
+            <textarea [formField]="contactForm.message"></textarea>
+            @if (contactForm.message().touched() && contactForm.message().invalid()) {
+                <ul class="form-error">
+                    @for (error of contactForm.message().errors(); track error) {
+                        <li>{{ error.message }}</li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="form-group">
+            <button [disabled]="contactForm().invalid()" type="submit">Submit</button>
+        </div>
+    </form>
+    <p class="success-message">{{ successMessage() }}</p>
+    
+</section>

@@ -1,10 +1,15 @@
 <header class="header">
   <h1>Bicycle Search</h1>
 </header>
+<nav class="nav">
+  <a routerLink="/">Home</a>
+  <a routerLink="/search">Search</a>
+  <a routerLink="/about">About</a>
+</nav>
 <main class="main">
   <router-outlet />
 </main>
 <footer class="footer">
-  <span>Angular 21.2 project made by Christophe Quiniou</span>
+  <span>Angular 21.2 project made by <a routerLink="/about">Christophe Quiniou</a></span>
 </footer>
 

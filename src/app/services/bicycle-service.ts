@@ -1,4 +1,4 @@
-import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
+import { computed, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import type { Bicycle } from '../models/bicycle';
 import { HttpClient } from '@angular/common/http';
 import { catchError, debounceTime, distinctUntilChanged, filter, isEmpty, map, Observable, of, skip, switchMap, tap } from 'rxjs';
@@ -8,6 +8,8 @@ interface ProductDTO {
   id: number;
   title: string;
   brand: string;
+  description: string;
+  price: number;
   otherProperties: any;
 }
 
@@ -52,7 +54,15 @@ export class BicycleService {
       ).pipe( map((res : ProductSearchDTO) => this.mapProductsDTOToBicycles(res.products)) )
   }
 
+  getBicycleFromCache(id: string) : Bicycle | null {
+    const bicycle = this.results().find(bicycle => bicycle.id === id);
+    if (!bicycle) 
+      return null;
+    return bicycle;
+  }
+
   readonly isLoading: WritableSignal<boolean> = signal(false);
+  readonly noSearchTerm: Signal<boolean> = computed(() => this.searchTerm().length === 0);
 
   setSearchTerm(searchTerm: string) {
     this.searchTerm.set(searchTerm);
@@ -66,7 +76,9 @@ export class BicycleService {
     return productsDTO.map<Bicycle>((productDTO) => ({ 
       id: productDTO.id.toString(),
       name: productDTO.title,
-      brand_name: productDTO.brand
+      brand_name: productDTO.brand,
+      description: productDTO.description,
+      price: productDTO.price
     } as Bicycle));
   }
   

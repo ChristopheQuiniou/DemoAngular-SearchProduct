@@ -1,5 +1,6 @@
-import { Component, input, InputSignal } from '@angular/core';
+import { Component, inject, input, InputSignal } from '@angular/core';
 import { Bicycle } from '../../models/bicycle';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-bicycle-card',
@@ -8,7 +9,8 @@ import { Bicycle } from '../../models/bicycle';
   styleUrl: './bicycle-card.css',
 })
 export class BicycleCard {
-
+  router = inject(Router);
   bicycle : InputSignal<Bicycle> = input.required<Bicycle>();
+  link : InputSignal<string> = input.required<string>();
 
 }

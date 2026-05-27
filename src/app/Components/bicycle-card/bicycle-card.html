@@ -1,5 +1,5 @@
 <div class="bicycle-card">
     <h3>{{ bicycle().name }}</h3>
     <p>{{ bicycle().brand_name }}</p>
-    <button>Pick</button>
+    <button (click)="router.navigate([link()])">Pick</button>
 </div>
