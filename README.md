@@ -10,7 +10,8 @@ It was built as a focused exercise in **modern Angular (v21)** — standalone co
 
 ## Demo
 
-<!-- Add a live link + screenshot/GIF here once deployed, e.g. Netlify/Vercel -->
+🔗 **Live:** [searchproduct.quiniou-studio.com](https://searchproduct.quiniou-studio.com)
+
 <!-- ![BicycleSearch](public/search.png) -->
 
 ```bash
